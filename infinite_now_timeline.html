@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Infinite Now — 30 Hours</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080808;
+    --surface: #111;
+    --border: #222;
+    --text: #e8e4dc;
+    --muted: #666;
+    --dim: #333;
+    --accent: #c8b98a;
+    --ambient: #4a7c8a;
+    --acoustic: #8a6a4a;
+    --electronic: #5a4a8a;
+    --intense: #8a4a4a;
+    --cinema: #3a6a5a;
+    --club: #6a3a7a;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 48px 48px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .title-block h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .title-block h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--muted);
+    margin-top: 6px;
+    letter-spacing: 0.05em;
+  }
+
+  .header-meta {
+    text-align: right;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    line-height: 1.8;
+    font-size: 10px;
+  }
+
+  .header-meta strong {
+    color: var(--accent);
+    display: block;
+    font-size: 12px;
+  }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    gap: 24px;
+    padding: 24px 48px 0;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* TIMELINE WRAPPER */
+  .timeline-wrapper {
+    padding: 32px 48px 0;
+    overflow-x: auto;
+    overflow-y: visible;
+    scrollbar-width: thin;
+    scrollbar-color: var(--dim) transparent;
+  }
+
+  .timeline-wrapper::-webkit-scrollbar { height: 3px; }
+  .timeline-wrapper::-webkit-scrollbar-track { background: transparent; }
+  .timeline-wrapper::-webkit-scrollbar-thumb { background: var(--dim); }
+
+  .timeline-inner {
+    min-width: 2200px;
+    position: relative;
+  }
+
+  /* SKY GRADIENT */
+  .sky {
+    height: 8px;
+    border-radius: 2px;
+    background: linear-gradient(
+      to right,
+      #1a0f2e 0%,      /* 19h sat - dusk purple */
+      #0d0620 8%,       /* 21h - dark night */
+      #060410 20%,      /* 00h - deep night */
+      #040310 35%,      /* 04h - darkest */
+      #0a0820 50%,      /* 08h - pre dawn */
+      #1a1030 55%,      /* 10h - dawn starting */
+      #2d1f10 62%,      /* 12h - morning light */
+      #3d2d15 70%,      /* 14h - afternoon */
+      #4a3520 76%,      /* 16h - late afternoon */
+      #3d2510 82%,      /* 18h - golden hour */
+      #2a1510 88%,      /* 20h - dusk again */
+      #180d20 94%,      /* 22h - night */
+      #0d0618 100%      /* 01h mon - deep night */
+    );
+    margin-bottom: 4px;
+  }
+
+  /* DAY/NIGHT LABELS */
+  .phase-labels {
+    display: flex;
+    position: relative;
+    height: 16px;
+    margin-bottom: 12px;
+  }
+
+  .phase-label {
+    position: absolute;
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    transform: translateX(-50%);
+  }
+
+  /* HOUR MARKS */
+  .hour-marks {
+    position: relative;
+    height: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hour-mark {
+    position: absolute;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .hour-mark .tick {
+    width: 1px;
+    height: 6px;
+    background: var(--dim);
+  }
+
+  .hour-mark .tick.major {
+    height: 10px;
+    background: var(--border);
+  }
+
+  .hour-mark .label {
+    font-size: 8px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  /* WAVE AREA */
+  .wave-container {
+    position: relative;
+    height: 180px;
+    margin-top: 2px;
+  }
+
+  .wave-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* ACT BLOCKS */
+  .acts-layer {
+    position: relative;
+    height: 0;
+  }
+
+  .act-label {
+    position: absolute;
+    bottom: 0;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    cursor: default;
+    z-index: 10;
+  }
+
+  .act-label .line {
+    width: 1px;
+    background: var(--dim);
+    flex-shrink: 0;
+  }
+
+  .act-label .name {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--text);
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    padding-bottom: 4px;
+    max-height: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .act-label .time {
+    font-size: 8px;
+    color: var(--muted);
+    white-space: nowrap;
+    letter-spacing: 0.05em;
+    margin-top: 6px;
+  }
+
+  /* INTENSITY LEGEND */
+  .intensity-scale {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 48px;
+    margin-top: 8px;
+  }
+
+  .intensity-scale span {
+    font-size: 8px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .intensity-bar {
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(to right, #1a2a2a, #c8b98a);
+    border-radius: 1px;
+    max-width: 120px;
+  }
+
+  /* ACT LIST */
+  .acts-list {
+    padding: 24px 48px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .acts-list-item {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    font-size: 10px;
+    line-height: 1.6;
+  }
+
+  .acts-list-item .time-col {
+    min-width: 120px;
+    flex-shrink: 0;
+    letter-spacing: 0.06em;
+  }
+
+  .acts-list-item .name-col {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    font-weight: 400;
+    min-width: 220px;
+    flex-shrink: 0;
+  }
+
+  .acts-list-item .desc-col {
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+  .acts-list-day {
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 16px;
+    margin-bottom: 4px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .acts-list-day:first-child {
+    margin-top: 0;
+  }
+
+  /* FOOTER */
+  .footer {
+    padding: 24px 48px 48px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+
+  .footer em {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 11px;
+    color: var(--accent);
+  }
+
+  /* SECTION DIVIDER */
+  .section-label {
+    padding: 0 48px;
+    margin-top: 32px;
+    margin-bottom: 8px;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-left: 2px solid var(--accent);
+    padding-left: 12px;
+    margin-left: 48px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="title-block">
+    <h1>The Infinite Now</h1>
+    <h2>Berlin Atonal × Unsound — Kraftwerk Berlin</h2>
+  </div>
+  <div class="header-meta">
+    <strong>30 continuous hours</strong>
+    SAT 16 MAY 19:00<br>
+    — MON 18 MAY 01:00<br>
+    KRAFTWERK BERLIN
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#4a7c8a"></div>ambient / drone</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#8a6a4a"></div>acoustic</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#5a4a8a"></div>electronic / modular</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#8a4a4a"></div>intense / noise</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#3a6a5a"></div>cinema / installation</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#6a3a7a"></div>club / deconstructed</div>
+</div>
+
+<div class="timeline-wrapper">
+  <div class="timeline-inner" id="timeline">
+
+    <div class="sky"></div>
+
+    <!-- Phase labels -->
+    <div class="phase-labels" id="phaseLabels"></div>
+
+    <!-- Hour marks -->
+    <div class="hour-marks" id="hourMarks"></div>
+
+    <!-- Wave + act labels -->
+    <div class="wave-container">
+      <svg class="wave-svg" id="waveSvg" viewBox="0 0 2200 180" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="acts-layer" id="actsLayer"></div>
+
+  </div>
+</div>
+
+<div class="intensity-scale">
+  <span>quiet</span>
+  <div class="intensity-bar"></div>
+  <span>intense</span>
+</div>
+
+<div class="section-label">programme — saturday 16 may → sunday 17 may</div>
+
+<div class="acts-list" id="actsList"></div>
+
+<div class="footer">
+  <div>Audiences are encouraged to sleep, rest, eat, listen, withdraw and pay attention.</div>
+  <em>thenextday.substack.com</em>
+</div>
+
+<script>
+// Total: 30h from 19:00 Sat to 01:00 Mon
+// We'll map to pixels: 2200px wide = 30 hours
+// 1 hour = 2200/30 ≈ 73.33px
+
+const W = 2200;
+const H = 180;
+const HOURS = 30;
+const PX_PER_HOUR = W / HOURS;
+
+// t = hours since 19:00 Saturday
+function t(hSat, min = 0) {
+  // Saturday 19h = t0
+  // Sunday times: add 5 to get offset from 19h Sat
+  return hSat;
+}
+
+// Acts: [label, start_t, end_t, intensity(0-1), color, type, description, satDay]
+// start_t and end_t are hours from 19:00 Saturday
+const acts = [
+  { name: "Shane Parish\nplays Autechre", start: 0, end: 1, intensity: 0.32, color: "#8a6a4a", desc: "acoustic guitar readings of Autechre's 90s catalogue", time: "Sat 19:00" },
+  { name: "7038634357", start: 1, end: 2, intensity: 0.22, color: "#4a7c8a", desc: "ambient electronics & unprocessed voice", time: "Sat 20:00" },
+  { name: "Joanne\nRobertson", start: 2, end: 3, intensity: 0.18, color: "#8a6a4a", desc: "voice and guitar. sparse, essential", time: "Sat 21:00" },
+  { name: "Caterina\nBarbieri", start: 3, end: 3.83, intensity: 0.72, color: "#5a4a8a", desc: "new work — electronics, vocal ensemble, brass. German premiere", time: "Sat 22:00" },
+  { name: "Brìghde\nChaimbeul", start: 4, end: 5, intensity: 0.52, color: "#4a7c8a", desc: "amplified Scottish smallpipes — drone, modal", time: "Sat 23:00" },
+  { name: "Romeo Castellucci\n& Scott Gibbons I", start: 5, end: 6.5, intensity: 0.78, color: "#8a4a4a", desc: "To Carthage then I came — world premiere, midnight", time: "Sun 00:00" },
+  { name: "Paul\nJebanasam", start: 5.5, end: 7, intensity: 0.42, color: "#4a7c8a", desc: "material from mātr — ecological consciousness, sculpted noise", time: "Sun 01:00" },
+  { name: "Lois Patiño\n& Xabier Erkizia", start: 7, end: 9, intensity: 0.28, color: "#3a6a5a", desc: "two-hour cinematic journey — darkness, pulse, collective dream", time: "Sun 02:00" },
+  { name: "Kali Malone", start: 9, end: 13, intensity: 0.14, color: "#4a7c8a", desc: "4 hours of installation works — pipe organ, unreleased, for the sleeping room", time: "Sun 04:00" },
+  { name: "Adam Wiltzie", start: 13, end: 16, intensity: 0.24, color: "#4a7c8a", desc: "A Tired Reworking of Stars of the Lid For the Sleep Deprived", time: "Sun 08:00" },
+  { name: "Eiko Ishibashi\n& Jim O'Rourke", start: 16, end: 18, intensity: 0.18, color: "#3a6a5a", desc: "Kotoński Reworked — playback installation", time: "Sun 11:00" },
+  { name: "Romeo Castellucci\n& Scott Gibbons II", start: 17, end: 18.5, intensity: 0.72, color: "#8a4a4a", desc: "To Carthage then I came — second performance", time: "Sun 12:00" },
+  { name: "Raphael\nRogiński", start: 18, end: 19, intensity: 0.36, color: "#8a6a4a", desc: "plays John Coltrane — solo guitar, gnarled clusters", time: "Sun 13:00" },
+  { name: "Słyż & Rożynek\nw/ Microtub", start: 19, end: 20, intensity: 0.58, color: "#5a4a8a", desc: "And The Sun Stood Still — brass trio, electronics, objects", time: "Sun 14:00" },
+  { name: "Marta\nSalogni", start: 20, end: 21, intensity: 0.48, color: "#5a4a8a", desc: "Revox & Ferrograph tape machines as live instruments", time: "Sun 15:00" },
+  { name: "Marginal\nConsort", start: 21, end: 24, intensity: 0.50, color: "#8a6a4a", desc: "3 hours — collective improvisation, distributed across space", time: "Sun 16:00" },
+  { name: "Joy\nGuidry", start: 24, end: 25, intensity: 0.42, color: "#4a7c8a", desc: "bassoon & electronics — improvisation as spiritual practice", time: "Sun 19:00" },
+  { name: "Keiji Haino\n(voice)", start: 25, end: 25.75, intensity: 0.85, color: "#8a4a4a", desc: "voice only — from whisper to obliterating scream", time: "Sun 20:00" },
+  { name: "Actress", start: 25.5, end: 26.5, intensity: 0.78, color: "#6a3a7a", desc: "new live show — corroded electronic music, new chapter", time: "Sun 20:30" },
+  { name: "2k88, Duffus,\nMiller & Scout", start: 26.5, end: 27.5, intensity: 0.82, color: "#6a3a7a", desc: "4-way collaboration — R&B, deconstructed club, ambient", time: "Sun 21:30" },
+  { name: "Keiji Haino\n(guitar + electronics)", start: 27.42, end: 28.08, intensity: 0.92, color: "#8a4a4a", desc: "guitar & electronics — a completely different set", time: "Sun 22:25" },
+  { name: "Terrence Dixon\nA Cosmic Display of Beauty", start: 28, end: 30, intensity: 0.80, color: "#6a3a7a", desc: "world premiere — Detroit techno, machines that think", time: "Sun 23:00" },
+];
+
+// Build hour marks
+const hourMarks = document.getElementById('hourMarks');
+const phaseLabels = document.getElementById('phaseLabels');
+const actsLayer = document.getElementById('actsLayer');
+const actsGrid = document.getElementById('actsGrid');
+
+// Hour labels (every hour from 19:00 Sat)
+const hourLabels = [];
+for (let i = 0; i <= 30; i++) {
+  const baseHour = 19 + i;
+  const day = baseHour >= 24 ? (baseHour >= 48 ? 'Mon' : 'Sun') : 'Sat';
+  const h = baseHour % 24;
+  const label = `${String(h).padStart(2,'0')}:00`;
+  const dayLabel = i === 0 ? 'Sat' : (i === 5 ? 'Sun' : (i === 29 ? 'Mon' : ''));
+  hourLabels.push({ t: i, label, dayLabel });
+}
+
+hourLabels.forEach(({ t: ti, label, dayLabel }) => {
+  const x = (ti / HOURS) * 100;
+  const mark = document.createElement('div');
+  mark.className = 'hour-mark';
+  mark.style.left = x + '%';
+  mark.innerHTML = `
+    <div class="tick ${ti % 3 === 0 ? 'major' : ''}"></div>
+    ${ti % 3 === 0 ? `<div class="label">${label}</div>` : ''}
+  `;
+  hourMarks.appendChild(mark);
+});
+
+// Phase labels
+const phases = [
+  { t: 0, label: 'dusk' },
+  { t: 3.5, label: 'night' },
+  { t: 9, label: 'deep night' },
+  { t: 13, label: 'dawn' },
+  { t: 16, label: 'morning' },
+  { t: 19, label: 'afternoon' },
+  { t: 23, label: 'evening' },
+  { t: 26, label: 'night' },
+  { t: 29, label: '↳ closes' },
+];
+
+phases.forEach(({ t: ti, label }) => {
+  const el = document.createElement('div');
+  el.className = 'phase-label';
+  el.style.left = (ti / HOURS * 100) + '%';
+  el.textContent = label;
+  phaseLabels.appendChild(el);
+});
+
+// Build wave SVG
+const svg = document.getElementById('waveSvg');
+
+// For each act, build a smooth area fill
+// First, build a time-intensity curve by sampling
+const SAMPLES = 2200;
+const intensity = new Array(SAMPLES).fill(0.05);
+
+acts.forEach(act => {
+  const startPx = (act.start / HOURS) * SAMPLES;
+  const endPx = (act.end / HOURS) * SAMPLES;
+  const width = endPx - startPx;
+  for (let i = Math.floor(startPx); i <= Math.ceil(endPx); i++) {
+    if (i < 0 || i >= SAMPLES) continue;
+    // Smooth fade in/out
+    const relPos = (i - startPx) / width;
+    const fade = Math.min(relPos * 8, 1) * Math.min((1 - relPos) * 8, 1);
+    const val = act.intensity * fade;
+    if (val > intensity[i]) intensity[i] = val;
+  }
+});
+
+// Smooth the intensity curve
+const smoothed = [...intensity];
+const SMOOTH = 20;
+for (let i = 0; i < SAMPLES; i++) {
+  let sum = 0, count = 0;
+  for (let j = Math.max(0, i - SMOOTH); j <= Math.min(SAMPLES - 1, i + SMOOTH); j++) {
+    sum += intensity[j]; count++;
+  }
+  smoothed[i] = sum / count;
+}
+
+// Build SVG path
+const baseline = H;
+let pathD = `M 0 ${baseline}`;
+
+for (let i = 0; i < SAMPLES; i++) {
+  const x = (i / SAMPLES) * W;
+  const y = baseline - (smoothed[i] * (H - 20));
+  if (i === 0) pathD += ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+  else pathD += ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+}
+pathD += ` L ${W} ${baseline} Z`;
+
+// Gradient
+const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+
+// Main gradient
+const grad = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+grad.setAttribute('id', 'waveGrad');
+grad.setAttribute('x1', '0%'); grad.setAttribute('y1', '0%');
+grad.setAttribute('x2', '100%'); grad.setAttribute('y2', '0%');
+
+const stops = [
+  { offset: '0%', color: '#4a7c8a' },
+  { offset: '14%', color: '#5a4a8a' },
+  { offset: '20%', color: '#8a4a4a' },
+  { offset: '30%', color: '#4a7c8a' },
+  { offset: '43%', color: '#3a6a5a' },
+  { offset: '53%', color: '#4a7c8a' },
+  { offset: '63%', color: '#8a6a4a' },
+  { offset: '70%', color: '#5a4a8a' },
+  { offset: '80%', color: '#8a4a4a' },
+  { offset: '88%', color: '#6a3a7a' },
+  { offset: '95%', color: '#8a4a4a' },
+  { offset: '100%', color: '#6a3a7a' },
+];
+
+stops.forEach(s => {
+  const stop = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+  stop.setAttribute('offset', s.offset);
+  stop.setAttribute('stop-color', s.color);
+  stop.setAttribute('stop-opacity', '0.7');
+  grad.appendChild(stop);
+});
+defs.appendChild(grad);
+
+// Vertical gradient (top transparent, bottom opaque)
+const vGrad = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+vGrad.setAttribute('id', 'vGrad');
+vGrad.setAttribute('x1', '0%'); vGrad.setAttribute('y1', '0%');
+vGrad.setAttribute('x2', '0%'); vGrad.setAttribute('y2', '100%');
+[
+  { offset: '0%', opacity: '0.4' },
+  { offset: '60%', opacity: '0.8' },
+  { offset: '100%', opacity: '1' },
+].forEach(s => {
+  const stop = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+  stop.setAttribute('offset', s.offset);
+  stop.setAttribute('stop-color', 'white');
+  stop.setAttribute('stop-opacity', s.opacity);
+  vGrad.appendChild(stop);
+});
+defs.appendChild(vGrad);
+
+// Clip path combining both
+const mask = document.createElementNS('http://www.w3.org/2000/svg', 'mask');
+mask.setAttribute('id', 'vMask');
+const maskRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+maskRect.setAttribute('width', W);
+maskRect.setAttribute('height', H);
+maskRect.setAttribute('fill', 'url(#vGrad)');
+mask.appendChild(maskRect);
+defs.appendChild(mask);
+
+svg.appendChild(defs);
+
+// Main wave
+const mainPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+mainPath.setAttribute('d', pathD);
+mainPath.setAttribute('fill', 'url(#waveGrad)');
+mainPath.setAttribute('mask', 'url(#vMask)');
+svg.appendChild(mainPath);
+
+// Stroke (top line only)
+let strokeD = '';
+for (let i = 0; i < SAMPLES; i++) {
+  const x = (i / SAMPLES) * W;
+  const y = baseline - (smoothed[i] * (H - 20));
+  strokeD += (i === 0 ? 'M' : 'L') + ` ${x.toFixed(1)} ${y.toFixed(1)} `;
+}
+const strokePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+strokePath.setAttribute('d', strokeD);
+strokePath.setAttribute('fill', 'none');
+strokePath.setAttribute('stroke', 'url(#waveGrad)');
+strokePath.setAttribute('stroke-width', '1.5');
+strokePath.setAttribute('opacity', '0.9');
+svg.appendChild(strokePath);
+
+// Baseline
+const baseLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+baseLine.setAttribute('x1', '0'); baseLine.setAttribute('y1', H);
+baseLine.setAttribute('x2', W); baseLine.setAttribute('y2', H);
+baseLine.setAttribute('stroke', '#222'); baseLine.setAttribute('stroke-width', '1');
+svg.appendChild(baseLine);
+
+// Act vertical markers on SVG
+acts.forEach(act => {
+  const cx = ((act.start + act.end) / 2 / HOURS) * W;
+  const startX = (act.start / HOURS) * W;
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  line.setAttribute('x1', startX); line.setAttribute('y1', H - 2);
+  line.setAttribute('x2', startX); line.setAttribute('y2', H + 6);
+  line.setAttribute('stroke', act.color);
+  line.setAttribute('stroke-width', '1');
+  line.setAttribute('opacity', '0.6');
+  svg.appendChild(line);
+});
+
+// Act label columns below the wave
+// Position them using the timeline-inner div
+const actsLayerEl = document.getElementById('actsLayer');
+actsLayerEl.style.position = 'relative';
+actsLayerEl.style.height = '180px';
+actsLayerEl.style.marginTop = '0px';
+
+acts.forEach((act, i) => {
+  const cx = ((act.start + (act.end - act.start) * 0.3) / HOURS) * 100;
+  const lineH = Math.round(80 + act.intensity * 60);
+
+  const el = document.createElement('div');
+  el.className = 'act-label';
+  el.style.left = cx + '%';
+  el.style.bottom = '0';
+  el.style.position = 'absolute';
+
+  const firstName = act.name.split('\n')[0];
+  el.innerHTML = `
+    <div class="name" style="color: ${act.color}; max-height: ${lineH}px">${firstName}</div>
+    <div class="line" style="height: ${lineH}px; background: ${act.color}; opacity: 0.3"></div>
+    <div class="time" style="color: ${act.color}; opacity: 0.7">${act.time.replace('Sun ','').replace('Sat ','')}</div>
+  `;
+  actsLayerEl.appendChild(el);
+});
+
+// Acts list
+const actsList = document.getElementById('actsList');
+
+const dayGroups = [
+  { label: 'Saturday 16 May', filter: a => a.start < 5 },
+  { label: 'Sunday 17 May — night & dawn', filter: a => a.start >= 5 && a.start < 16 },
+  { label: 'Sunday 17 May — day & evening', filter: a => a.start >= 16 },
+];
+
+dayGroups.forEach(group => {
+  const dayEl = document.createElement('div');
+  dayEl.className = 'acts-list-day';
+  dayEl.textContent = group.label;
+  actsList.appendChild(dayEl);
+
+  acts.filter(group.filter).forEach(act => {
+    const row = document.createElement('div');
+    row.className = 'acts-list-item';
+    row.innerHTML = `
+      <div class="time-col" style="color: ${act.color}">${act.time}</div>
+      <div class="name-col" style="color: ${act.color}">${act.name.replace('\n', ' ')}</div>
+      <div class="desc-col">${act.desc}</div>
+    `;
+    actsList.appendChild(row);
+  });
+});
+
+</script>
+</body>
+</html>
